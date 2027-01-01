@@ -111,7 +111,15 @@ if(CTR_NATIVE_MSVC_FRONTEND)
         /wd5287
     )
 else()
-    if(NOT ANDROID)
+    if(ANDROID)
+        # ARM defaults to unsigned plain char. Retail MIPS and the supported PC
+        # targets use signed char in game-owned fields and comparisons.
+        target_compile_options(ctr_native PRIVATE -fsigned-char)
+
+        # Two ASM-verified retail calls use static nonliteral format strings.
+        # Keep those game call sites exact while satisfying the NDK defaults.
+        target_compile_options(ctr_native PRIVATE -Wno-format-security)
+    else()
         target_compile_options(ctr_native PRIVATE -msse)
     endif()
     target_compile_options(ctr_native PRIVATE
